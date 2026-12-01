@@ -38,6 +38,26 @@
     overflow: hidden;
   }
 
+  #results-heading-{{ section.id }} .results-subtitle {
+    color: {{ section.settings.subtitle_color | default: '#000000' }};
+  }
+
+  #results-heading-{{ section.id }} .results-title {
+    color: {{ section.settings.title_color | default: '#000000' }};
+  }
+
+  #results-heading-{{ section.id }} .results-title .accent {
+    color: {{ section.settings.accent_color_start | default: '#dc771d' }};
+    background: linear-gradient(
+      90deg,
+      {{ section.settings.accent_color_start | default: '#dc771d' }} 32.67%,
+      {{ section.settings.accent_color_end | default: '#ffffff' }} 122.58%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
   @media screen and (max-width: 767px) {
     #results-heading-{{ section.id }} {
       padding-top: 20px;
@@ -148,6 +168,30 @@
       "type": "color",
       "id": "background_color",
       "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "accent_color_start",
+      "label": "Accent Gradient Start Color",
+      "default": "#dc771d"
+    },
+    {
+      "type": "color",
+      "id": "accent_color_end",
+      "label": "Accent Gradient End Color",
       "default": "#ffffff"
     },
     {
