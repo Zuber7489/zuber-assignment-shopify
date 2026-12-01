@@ -1,0 +1,188 @@
+{% comment %}
+  Results Heading Section (Kalyntika "RITUALS, REFLECTED IN RESULTS / Results You Can Feel" header).
+  Renders the eyebrow subtitle and dual-font heading with gradient accent text.
+{% endcomment %}
+
+{%- style -%}
+  @font-face {
+    font-family: 'Erstoria';
+    src: url('{{ "Erstoria-Regular.woff2" | asset_url }}') format('woff2'),
+      url('{{ "Erstoria-Regular.woff" | asset_url }}') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Satoshi';
+    src: url('{{ "Satoshi-Medium.woff2" | asset_url }}') format('woff2'),
+      url('{{ "Satoshi-Medium.woff" | asset_url }}') format('woff');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Jost';
+    src: url('{{ "Jost-Regular.woff2" | asset_url }}') format('woff2'),
+      url('{{ "Jost-Regular.woff" | asset_url }}') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  #results-heading-{{ section.id }} {
+    background-color: {{ section.settings.background_color | default: '#ffffff' }};
+    padding-top: {{ section.settings.padding_top | default: 80 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | default: 60 }}px;
+    overflow: hidden;
+  }
+
+  @media screen and (max-width: 767px) {
+    #results-heading-{{ section.id }} {
+      padding-top: 20px;
+      padding-bottom: 40px;
+    }
+  }
+{%- endstyle -%}
+
+<section id="results-heading-{{ section.id }}" class="results-heading-section">
+  <div class="results-header">
+    {%- if section.settings.subtitle != blank -%}
+      <span class="results-subtitle">{{ section.settings.subtitle | escape }}</span>
+    {%- endif -%}
+
+    {%- if section.settings.accent_text != blank or section.settings.title_text != blank -%}
+      <h2 class="results-title">
+        {%- if section.settings.accent_text != blank -%}
+          <span class="accent">{{ section.settings.accent_text | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.title_text != blank -%}
+          {{ ' ' }}{{ section.settings.title_text | escape }}
+        {%- endif -%}
+      </h2>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .results-heading-section .results-header {
+    text-align: center;
+    margin-bottom: 0;
+    padding: 0 15px;
+  }
+
+  .results-heading-section .results-subtitle {
+    color: #000000;
+    display: block;
+    margin-bottom: 20px;
+    font-family: 'Satoshi', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .results-heading-section .results-title {
+    color: #000000;
+    margin: 0;
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: 0;
+    text-align: center;
+  }
+
+  .results-heading-section .results-title .accent {
+    color: #dc771d;
+    font-style: normal;
+    font-weight: inherit;
+    font-family: 'Erstoria', serif;
+    letter-spacing: 0;
+    background: linear-gradient(90deg, #dc771d 32.67%, #ffffff 122.58%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+  }
+
+  @media screen and (max-width: 767px) {
+    .results-heading-section .results-title {
+      font-size: 26px;
+    }
+
+    .results-heading-section .results-subtitle {
+      margin-bottom: 10px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Results Heading",
+  "tag": "section",
+  "class": "shopify-section-results-heading",
+  "settings": [
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "RITUALS, REFLECTED IN RESULTS"
+    },
+    {
+      "type": "text",
+      "id": "accent_text",
+      "label": "Accent Word",
+      "default": "Results"
+    },
+    {
+      "type": "text",
+      "id": "title_text",
+      "label": "Heading Text",
+      "default": "You Can Feel"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top Padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom Padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Results Heading",
+      "settings": {
+        "subtitle": "RITUALS, REFLECTED IN RESULTS",
+        "accent_text": "Results",
+        "title_text": "You Can Feel",
+        "background_color": "#ffffff",
+        "padding_top": 80,
+        "padding_bottom": 60
+      }
+    }
+  ]
+}
+{% endschema %}
