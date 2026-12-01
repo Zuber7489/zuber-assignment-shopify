@@ -1,0 +1,902 @@
+{% comment %}
+  Ingredients Slider Section (Kalyntika Masque Tabs Replica).
+  Displays interactive masque tabs with floating center ingredients, product jar,
+  description copy, and a 4-column ingredient carousel with circular nav arrows.
+  @example
+  Add via Theme Editor or templates/index.json with masque_tab blocks.
+{% endcomment %}
+
+{%- style -%}
+  @font-face {
+    font-family: 'Erstoria';
+    src: url('{{ "Erstoria-Regular.woff2" | asset_url }}') format('woff2'),
+      url('{{ "Erstoria-Regular.woff" | asset_url }}') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Satoshi';
+    src: url('{{ "Satoshi-Regular.woff2" | asset_url }}') format('woff2'),
+      url('{{ "Satoshi-Regular.woff" | asset_url }}') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Satoshi';
+    src: url('{{ "Satoshi-Medium.woff2" | asset_url }}') format('woff2'),
+      url('{{ "Satoshi-Medium.woff" | asset_url }}') format('woff');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Satoshi';
+    src: url('{{ "Satoshi-Bold.woff2" | asset_url }}') format('woff2'),
+      url('{{ "Satoshi-Bold.woff" | asset_url }}') format('woff');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  #shopify-section-{{ section.id }} {
+    background-color: {{ section.settings.background_color | default: '#ffffff' }};
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign default_tab_index = section.settings.default_active_tab | default: 0
+  if default_tab_index >= section.blocks.size
+    assign default_tab_index = 0
+  endif
+-%}
+
+<div class="masque-tabs-section-bg" style="background-color: {{ section.settings.background_color | default: '#ffffff' }};">
+  <section class="masque-tabs container" id="masque-{{ section.id }}">
+    <div class="masque-inner">
+      <div class="masque-row1">
+        <div class="masque-tabs-left">
+          <div class="masque-top-left">
+            {{ section.settings.eyebrow_label | default: 'INGREDIENTS' | escape }}
+          </div>
+          <div class="masque-top-right" role="tablist" aria-label="{{ section.settings.eyebrow_label | default: 'Ingredients' | escape }}">
+            {%- for block in section.blocks -%}
+              <button
+                type="button"
+                class="masque-tab{% if forloop.index0 == default_tab_index %} active{% endif %}"
+                data-tab="{{ forloop.index0 }}"
+                role="tab"
+                aria-selected="{% if forloop.index0 == default_tab_index %}true{% else %}false{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.tab_title | escape }}
+              </button>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <div class="masque-tabs-center">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign preset_key = block.settings.preset_assets | default: 'supergreen'
+              case preset_key
+                when 'supergreen'
+                  assign def_f1 = 'fe783bbe-a2ac-4782-beb1-3f9ca58c97b6_3_2.png'
+                  assign def_f2 = 'fe783bbe-a2ac-4782-beb1-3f9ca58c97b6_3_1.png'
+                  assign def_f3 = 'Mask_group_3_a9c10c52-4df4-41d3-8fd0-8a5c9b0f122d.png'
+                  assign def_f4 = 'vecteezy_ai-generated-crystalline-himalayan-pink-salt-in-a-wooden_36083578_6_168804cf-2aa1-4285-84c8-0bc30a955ce7.png'
+                  assign def_jar = 'Generated_Image_December_22_2025_-_1_51PM_1_35bc2287-a948-4fc8-be77-80d8cdda0c0e.png'
+                when 'berry'
+                  assign def_f1 = 'vecteezy_ai-generated-sliced-berry-bliss-raspberry-cut-out-with_38154598.png'
+                  assign def_f2 = 'vecteezy_ai-generated-crystalline-himalayan-pink-salt-in-a-wooden_36083578_6.png'
+                  assign def_f3 = 'vecteezy_fresh-ripe-blueberries-isolated-on-transparent-background_24297618.png'
+                  assign def_f4 = 'wmremove-transformed_4.png'
+                  assign def_jar = 'Generated_Image_December_22_2025_-_1_51PM_1.png'
+                when 'citrus'
+                  assign def_f1 = 'vecteezy_ai-generated-crystalline-himalayan-pink-salt-in-a-wooden_36083578_6.png'
+                  assign def_f2 = 'vecteezy_fresh-ripe-blueberries-isolated-on-transparent-background_24297618_d0075a15-e4a4-4efc-88ef-750eeb38ed93.png'
+                  assign def_f3 = 'wmremove-transformed_4_34d0f8e8-8d71-4820-b77b-f84d45189b3f.png'
+                  assign def_f4 = 'vecteezy_ai-generated-crystalline-himalayan-pink-salt-in-a-wooden_36083578_7.png'
+                  assign def_jar = 'Generated_Image_December_22_2025_-_1_51PM_1_1.png'
+                else
+                  assign def_f1 = ''
+                  assign def_f2 = ''
+                  assign def_f3 = ''
+                  assign def_f4 = ''
+                  assign def_jar = ''
+              endcase
+            -%}
+
+            <div class="masque-panel{% if forloop.index0 == default_tab_index %} active{% endif %}" data-panel="{{ forloop.index0 }}">
+              {%- if block.settings.float_image_1 != blank -%}
+                <img
+                  src="{{ block.settings.float_image_1 | image_url: width: 600 }}"
+                  height="auto"
+                  width="auto"
+                  alt=""
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 0.3s; max-height: 16%;"
+                >
+              {%- elsif def_f1 != blank -%}
+                <img
+                  src="{{ def_f1 | asset_url }}"
+                  height="auto"
+                  width="auto"
+                  alt=""
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 0.3s; max-height: 16%;"
+                >
+              {%- endif -%}
+
+              {%- if block.settings.float_image_2 != blank -%}
+                <img
+                  src="{{ block.settings.float_image_2 | image_url: width: 600 }}"
+                  height="auto"
+                  width="auto"
+                  alt=""
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 0.6s; max-height: 16%;"
+                >
+              {%- elsif def_f2 != blank -%}
+                <img
+                  src="{{ def_f2 | asset_url }}"
+                  height="auto"
+                  width="auto"
+                  alt=""
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 0.6s; max-height: 16%;"
+                >
+              {%- endif -%}
+
+              {%- if block.settings.float_image_3 != blank -%}
+                <img
+                  src="{{ block.settings.float_image_3 | image_url: width: 600 }}"
+                  height="auto"
+                  width="auto"
+                  alt=""
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 0.9s; max-height: 16%;"
+                >
+              {%- elsif def_f3 != blank -%}
+                <img
+                  src="{{ def_f3 | asset_url }}"
+                  height="auto"
+                  width="auto"
+                  alt=""
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 0.9s; max-height: 16%;"
+                >
+              {%- endif -%}
+
+              {%- if block.settings.float_image_4 != blank -%}
+                <img
+                  src="{{ block.settings.float_image_4 | image_url: width: 600 }}"
+                  height="auto"
+                  width="auto"
+                  alt=""
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 1.2s; max-height: 16%;"
+                >
+              {%- elsif def_f4 != blank -%}
+                <img
+                  src="{{ def_f4 | asset_url }}"
+                  height="auto"
+                  width="auto"
+                  alt=""
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 1.2s; max-height: 16%;"
+                >
+              {%- endif -%}
+
+              {%- if block.settings.jar_image != blank -%}
+                <img
+                  src="{{ block.settings.jar_image | image_url: width: 800 }}"
+                  height="auto"
+                  width="auto"
+                  alt="{{ block.settings.tab_title | escape }}"
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 0s; max-height: 35.4%;"
+                >
+              {%- elsif def_jar != blank -%}
+                <img
+                  src="{{ def_jar | asset_url }}"
+                  height="auto"
+                  width="auto"
+                  alt="{{ block.settings.tab_title | escape }}"
+                  loading="lazy"
+                  class="animate-updown"
+                  style="animation-delay: 0s; max-height: 35.4%;"
+                >
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="masque-tabs-right">
+          {%- for block in section.blocks -%}
+            <div class="masque-panel{% if forloop.index0 == default_tab_index %} active{% endif %}" data-panel="{{ forloop.index0 }}">
+              <p class="masque-description">
+                {{ block.settings.description | escape }}
+              </p>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+
+      <div class="masque-row2">
+        <div class="masque-content">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign preset_key = block.settings.preset_assets | default: 'supergreen'
+              case preset_key
+                when 'supergreen'
+                  assign def_s1_img = 'Rectangle_19242.png'
+                  assign def_s1_txt = 'Spirulina'
+                  assign def_s2_img = 'Rectangle_19243.png'
+                  assign def_s2_txt = 'Aloevera'
+                  assign def_s3_img = 'Rectangle_19240.png'
+                  assign def_s3_txt = 'Kokum Butter'
+                  assign def_s4_img = 'Rectangle_19241.png'
+                  assign def_s4_txt = 'Moringa'
+                when 'berry'
+                  assign def_s1_img = 'Rectangle_19246.png'
+                  assign def_s1_txt = 'Blueberry'
+                  assign def_s2_img = 'Rectangle_19245.png'
+                  assign def_s2_txt = 'Raspberry'
+                  assign def_s3_img = 'Rectangle_19244.png'
+                  assign def_s3_txt = 'Bentonite Clay'
+                  assign def_s4_img = 'Rectangle_19240.png'
+                  assign def_s4_txt = 'Kokum Butter'
+                when 'citrus'
+                  assign def_s1_img = 'Rectangle_19244.png'
+                  assign def_s1_txt = 'Bentonite Clay'
+                  assign def_s2_img = 'Rectangle_19249.png'
+                  assign def_s2_txt = 'Mulethi_powder'
+                  assign def_s3_img = 'Rectangle_19250.png'
+                  assign def_s3_txt = 'Orange'
+                  assign def_s4_img = 'Rectangle_19251.png'
+                  assign def_s4_txt = 'Shea Butter'
+                else
+                  assign def_s1_img = ''
+                  assign def_s1_txt = ''
+                  assign def_s2_img = ''
+                  assign def_s2_txt = ''
+                  assign def_s3_img = ''
+                  assign def_s3_txt = ''
+                  assign def_s4_img = ''
+                  assign def_s4_txt = ''
+              endcase
+
+              assign s1_label = block.settings.slide_1_label | default: def_s1_txt
+              assign s2_label = block.settings.slide_2_label | default: def_s2_txt
+              assign s3_label = block.settings.slide_3_label | default: def_s3_txt
+              assign s4_label = block.settings.slide_4_label | default: def_s4_txt
+            -%}
+
+            <div class="masque-panel{% if forloop.index0 == default_tab_index %} active{% endif %}" data-panel="{{ forloop.index0 }}">
+              <div class="masque-slider">
+                <div class="masque-track">
+                  <div class="masque-slide slot-1">
+                    {%- if block.settings.slide_1_image != blank -%}
+                      <img src="{{ block.settings.slide_1_image | image_url: width: 900 }}" height="auto" width="auto" alt="{{ s1_label | escape }}" loading="lazy">
+                    {%- elsif def_s1_img != blank -%}
+                      <img src="{{ def_s1_img | asset_url }}" height="auto" width="auto" alt="{{ s1_label | escape }}" loading="lazy">
+                    {%- endif -%}
+                    <div class="slide_text">{{ s1_label | escape }}</div>
+                  </div>
+
+                  <div class="masque-slide slot-2">
+                    {%- if block.settings.slide_2_image != blank -%}
+                      <img src="{{ block.settings.slide_2_image | image_url: width: 900 }}" height="auto" width="auto" alt="{{ s2_label | escape }}" loading="lazy">
+                    {%- elsif def_s2_img != blank -%}
+                      <img src="{{ def_s2_img | asset_url }}" height="auto" width="auto" alt="{{ s2_label | escape }}" loading="lazy">
+                    {%- endif -%}
+                    <div class="slide_text">{{ s2_label | escape }}</div>
+                  </div>
+
+                  <!-- STATIC CENTER SLOT -->
+                  <div class="masque-slide slot-3 static"></div>
+
+                  <div class="masque-slide slot-4">
+                    {%- if block.settings.slide_3_image != blank -%}
+                      <img src="{{ block.settings.slide_3_image | image_url: width: 900 }}" height="auto" width="auto" alt="{{ s3_label | escape }}" loading="lazy">
+                    {%- elsif def_s3_img != blank -%}
+                      <img src="{{ def_s3_img | asset_url }}" height="auto" width="auto" alt="{{ s3_label | escape }}" loading="lazy">
+                    {%- endif -%}
+                    <div class="slide_text">{{ s3_label | escape }}</div>
+                  </div>
+
+                  <div class="masque-slide slot-5">
+                    {%- if block.settings.slide_4_image != blank -%}
+                      <img src="{{ block.settings.slide_4_image | image_url: width: 900 }}" height="auto" width="auto" alt="{{ s4_label | escape }}" loading="lazy">
+                    {%- elsif def_s4_img != blank -%}
+                      <img src="{{ def_s4_img | asset_url }}" height="auto" width="auto" alt="{{ s4_label | escape }}" loading="lazy">
+                    {%- endif -%}
+                    <div class="slide_text">{{ s4_label | escape }}</div>
+                  </div>
+                </div>
+
+                <button type="button" class="nav prev" aria-label="Previous ingredient">
+                  <svg width="13" height="12" viewBox="0 0 13 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M1.57959 5.64233H11.8921" stroke="#172B1F" stroke-width="1.64696" stroke-linecap="round"/>
+                    <path d="M5.10889 0.823486L0.82365 5.64193L5.10894 10.4603" stroke="#172B1F" stroke-width="1.64696" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button type="button" class="nav next" aria-label="Next ingredient">
+                  <svg width="13" height="12" viewBox="0 0 13 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M11.1357 5.64233H0.823242" stroke="white" stroke-width="1.64696" stroke-linecap="round"/>
+                    <path d="M7.60645 0.823486L11.8917 5.64193L7.6064 10.4603" stroke="white" stroke-width="1.64696" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="{{ 'ingredients-slider.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .masque-tabs-section-bg {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .masque-tabs {
+    margin: 0 64px 0 53px !important;
+    padding: 67px 0 30px;
+  }
+
+  .masque-inner {
+    display: grid;
+    grid-template-rows: auto auto;
+    row-gap: 62px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .masque-row1 {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    column-gap: 0px !important;
+    align-items: start;
+    position: relative;
+  }
+
+  .masque-tabs-left {
+    grid-area: left;
+    display: flex;
+    flex-direction: column;
+    gap: 46px;
+  }
+
+  .masque-tabs-center {
+    grid-area: center;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 25%;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .masque-tabs-right {
+    grid-area: right;
+    display: flex;
+    position: absolute;
+    right: 0;
+  }
+
+  .masque-top-left {
+    font-family: 'Satoshi', sans-serif;
+    font-weight: 500;
+    font-style: normal;
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #000000;
+    padding-top: 15px;
+  }
+
+  .masque-top-right {
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+  }
+
+  .masque-tab {
+    color: #3f5046;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Erstoria', serif;
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: 0em;
+    background: none;
+    border: none;
+    padding: 0;
+    position: relative;
+    margin: 0;
+    width: fit-content;
+    opacity: 0.5;
+  }
+
+  .masque-tab.active {
+    color: #3f5046;
+    opacity: 1;
+  }
+
+  .masque-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.13em;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .masque-panel {
+    display: none;
+    top: unset !important;
+  }
+
+  .masque-panel.active {
+    display: block;
+  }
+
+  .masque-tabs-center .masque-panel {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .masque-tabs-center .masque-panel:not(.active) {
+    display: none !important;
+  }
+
+  .masque-tabs-center img {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  .masque-tabs-center .animate-updown {
+    animation: updown-float 4s ease-in-out infinite;
+    display: block;
+    position: relative !important;
+    inset: auto !important;
+    max-width: 100%;
+    height: auto !important;
+    width: auto !important;
+    margin: 0 auto;
+  }
+
+  .masque-tabs-center .animate-updown:last-child {
+    animation: unset;
+  }
+
+  @keyframes updown-float {
+    0% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-15px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  .masque-description {
+    color: #172b1f;
+    max-width: 330px !important;
+    font-family: 'Satoshi', sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-align: right;
+    margin: 0;
+  }
+
+  .masque-row2 {
+    width: 100%;
+  }
+
+  .masque-slider {
+    position: relative;
+    height: auto;
+  }
+
+  .masque-track {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+
+  .masque-slide {
+    border-radius: 10px;
+  }
+
+  .masque-slide img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .masque-slide.static {
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .masque-tabs .nav {
+    position: absolute;
+    top: -37px;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #3F5046;
+    background: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    padding: 0;
+    z-index: 3;
+  }
+
+  .masque-tabs .prev {
+    right: 70px;
+  }
+
+  .masque-tabs .next {
+    right: 0;
+    background: #3f5046;
+    color: #3f5046;
+  }
+
+  .masque-tabs button.nav.prev svg path {
+    stroke: #3f5046;
+  }
+
+  .masque-slide.is-blank {
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .slide_text {
+    font-family: 'Satoshi', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-align: center;
+    padding-top: 15px;
+    color: #172b1f;
+  }
+
+  @media screen and (min-width: 769px) {
+    .masque-row1 {
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-areas: "left center right";
+    }
+
+    .masque-tabs-center {
+      left: 2%;
+      width: 100%;
+      margin-top: 46px !important;
+    }
+
+    .masque-tabs-left {
+      flex-direction: row;
+    }
+
+    .masque-slide.slot-5 {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .masque-tabs {
+      margin: 0 0 0 22px !important;
+      padding-top: 50px;
+    }
+
+    .masque-tabs .masque-inner {
+      row-gap: 105px;
+    }
+
+    .masque-row1 {
+      grid-template-columns: 38% 60%;
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "left left"
+        "center right";
+      column-gap: 8px;
+      row-gap: 24px;
+      margin-right: 18px;
+    }
+
+    .masque-tabs-left {
+      gap: 20px;
+    }
+
+    .masque-top-right {
+      gap: 20px;
+    }
+
+    .masque-tab {
+      font-size: 26px;
+      margin: 0 0 5px;
+    }
+
+    .masque-description {
+      font-size: 16px;
+    }
+
+    .masque-tabs-right {
+      position: unset;
+      margin: 0 0 0 auto;
+    }
+
+    .masque-tabs-center {
+      width: 90%;
+      left: 0;
+      top: 30px;
+    }
+
+    .masque-content {
+      max-width: 60%;
+      margin-left: auto;
+    }
+
+    .masque-tabs .nav {
+      top: -30px;
+      width: 28px;
+      height: 28px;
+    }
+
+    .masque-tabs .prev {
+      right: 55px;
+    }
+
+    .masque-tabs .next {
+      right: 18px;
+    }
+
+    .masque-track {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 83.333%;
+      overflow: hidden;
+      gap: 16px;
+      grid-template-columns: none;
+    }
+
+    .masque-slide {
+      grid-row: 1;
+      width: 100%;
+    }
+
+    .masque-slide.static {
+      display: none;
+    }
+
+    .slide_text {
+      font-size: 14px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Ingredients Slider",
+  "tag": "section",
+  "class": "shopify-section-ingredients-slider",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow_label",
+      "label": "Eyebrow Label",
+      "default": "INGREDIENTS"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "default_active_tab",
+      "label": "Default Active Tab (0-based index)",
+      "min": 0,
+      "max": 2,
+      "step": 1,
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "masque_tab",
+      "name": "Masque Tab",
+      "settings": [
+        {
+          "type": "select",
+          "id": "preset_assets",
+          "label": "Default Asset Set",
+          "options": [
+            { "value": "supergreen", "label": "Supergreen Reset Masque" },
+            { "value": "berry", "label": "Berry Nourish Masque" },
+            { "value": "citrus", "label": "Citrus Radiance Masque" },
+            { "value": "custom", "label": "Custom (use image pickers)" }
+          ],
+          "default": "supergreen"
+        },
+        {
+          "type": "text",
+          "id": "tab_title",
+          "label": "Tab Title",
+          "default": "Supergreen Reset Masque"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Powered by nutrient-dense superfoods, this masque detoxifies, replenishes, and revitalizes skin for a visibly balanced, refreshed, and glowing skin"
+        },
+        {
+          "type": "header",
+          "content": "Center Floating Images & Jar"
+        },
+        {
+          "type": "image_picker",
+          "id": "float_image_1",
+          "label": "Floating Ingredient 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "float_image_2",
+          "label": "Floating Ingredient 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "float_image_3",
+          "label": "Floating Ingredient 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "float_image_4",
+          "label": "Floating Ingredient 4"
+        },
+        {
+          "type": "image_picker",
+          "id": "jar_image",
+          "label": "Center Product Jar"
+        },
+        {
+          "type": "header",
+          "content": "Ingredient Carousel Cards"
+        },
+        {
+          "type": "image_picker",
+          "id": "slide_1_image",
+          "label": "Ingredient 1 Image"
+        },
+        {
+          "type": "text",
+          "id": "slide_1_label",
+          "label": "Ingredient 1 Label"
+        },
+        {
+          "type": "image_picker",
+          "id": "slide_2_image",
+          "label": "Ingredient 2 Image"
+        },
+        {
+          "type": "text",
+          "id": "slide_2_label",
+          "label": "Ingredient 2 Label"
+        },
+        {
+          "type": "image_picker",
+          "id": "slide_3_image",
+          "label": "Ingredient 3 Image"
+        },
+        {
+          "type": "text",
+          "id": "slide_3_label",
+          "label": "Ingredient 3 Label"
+        },
+        {
+          "type": "image_picker",
+          "id": "slide_4_image",
+          "label": "Ingredient 4 Image"
+        },
+        {
+          "type": "text",
+          "id": "slide_4_label",
+          "label": "Ingredient 4 Label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ingredients Slider",
+      "blocks": [
+        {
+          "type": "masque_tab",
+          "settings": {
+            "preset_assets": "supergreen",
+            "tab_title": "Supergreen Reset Masque",
+            "description": "Powered by nutrient-dense superfoods, this masque detoxifies, replenishes, and revitalizes skin for a visibly balanced, refreshed, and glowing skin",
+            "slide_1_label": "Spirulina",
+            "slide_2_label": "Aloevera",
+            "slide_3_label": "Kokum Butter",
+            "slide_4_label": "Moringa"
+          }
+        },
+        {
+          "type": "masque_tab",
+          "settings": {
+            "preset_assets": "berry",
+            "tab_title": "Berry Nourish Masque",
+            "description": "Powered by nutrient-dense superfoods, this masque detoxifies, replenishes, and revitalizes skin for a visibly balanced, refreshed, and glowing skin",
+            "slide_1_label": "Blueberry",
+            "slide_2_label": "Raspberry",
+            "slide_3_label": "Bentonite Clay",
+            "slide_4_label": "Kokum Butter"
+          }
+        },
+        {
+          "type": "masque_tab",
+          "settings": {
+            "preset_assets": "citrus",
+            "tab_title": "Citrus Radiance Masque",
+            "description": "Powered by nutrient-dense superfoods, this masque detoxifies, replenishes, and revitalizes skin for a visibly balanced, refreshed, and glowing skin",
+            "slide_1_label": "Bentonite Clay",
+            "slide_2_label": "Mulethi_powder",
+            "slide_3_label": "Orange",
+            "slide_4_label": "Shea Butter"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
